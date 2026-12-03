@@ -64,9 +64,12 @@ def E(b):
  for i,p in enumerate(b):
   if p:t+=C(p,i)
  return t
-T={};L={};H={};O=[0];B=50000;W=100000
+T={};L={};H={};O=[0];B=26000;W=100000
+def cap(w):
+ return sum(1 for x in range(1,len(w))if abs(Q[w[x]][0]-Q[w[x-1]][0])==2)
 def R(b,s,a,z,d,e,n):
  O[0]+=1
+ if O[0]>B:raise StopIteration
  if n>=40:return 0
  t=e*s
  if t>=z:return z
@@ -80,8 +83,8 @@ def R(b,s,a,z,d,e,n):
  return a
 def S(b,s,d,a,z,y,e,n):
  O[0]+=1
- if n>=40:return 0
  if O[0]>B:raise StopIteration
+ if n>=40:return 0
  if d<=0:return R(b,s,a,z,12,e,n)
  k=(tuple(b),s,d,n);v=T.get(k);t=None
  if v:
@@ -91,10 +94,9 @@ def S(b,s,d,a,z,y,e,n):
  if not m:return-W+y
  def o(w):
   if w==t:return(0,0,0,0)
-  c=sum(1 for x in range(1,len(w))if abs(Q[w[x]][0]-Q[w[x-1]][0])==2)
   p=b[w[0]];r=Q[w[-1]][0];g=1 if(p==1 and r==7)or(p==-1 and r==0)else 0
   l=1 if w in L.get(y,())else 0
-  return(-c,-g,-l,-H.get((w[0],w[-1]),0))
+  return(-cap(w),-g,-l,-H.get((w[0],w[-1]),0))
  m.sort(key=o);u=a;v=-W;bm=None
  for w in m:
   x,f=A(b,w);j=0 if abs(Q[w[1]][0]-Q[w[0]][0])==2 else n+1
@@ -102,7 +104,7 @@ def S(b,s,d,a,z,y,e,n):
   if c>v:v=c;bm=w
   if v>a:a=v
   if a>=z:
-   if sum(1 for x in range(1,len(w))if abs(Q[w[x]][0]-Q[w[x-1]][0])==2)==0:
+   if not cap(w):
     q=L.setdefault(y,[])
     if w not in q:q.insert(0,w);del q[2:]
     H[(w[0],w[-1])]=H.get((w[0],w[-1]),0)+d*d
@@ -110,16 +112,17 @@ def S(b,s,d,a,z,y,e,n):
  T[k]=(v,0 if u<v<z else(1 if v>=z else 2),bm)
  return v
 def F(b,s,g,n):
- O[0]=0;T.clear();L.clear();H.clear();e=E(b);r=g[0]
+ O[0]=0;T.clear();L.clear();H.clear();e=E(b);r=g[0];w=list(g)
  try:
   for d in range(1,13):
    q=None;v=-W;a=-W
-   for w in g:
-    x,f=A(b,w);j=0 if abs(Q[w[1]][0]-Q[w[0]][0])==2 else n+1
+   for m in w:
+    x,f=A(b,m);j=0 if abs(Q[m[1]][0]-Q[m[0]][0])==2 else n+1
     c=-S(x,-s,d-1,-W,-a,1,e+f,j)
-    if c>v:v=c;q=w
+    if c>v:v=c;q=m
     if c>a:a=c
    r=q
+   if r in w:w.remove(r);w.insert(0,r)
    if O[0]>B:break
  except StopIteration:pass
  return r
